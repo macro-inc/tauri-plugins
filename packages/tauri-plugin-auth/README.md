@@ -114,11 +114,9 @@ async function performAuthentication() {
   });
 
   if (authResult.success) {
-    console.log('Authentication successful. Token:', authResult.token);
-    // Handle successful authentication
+    // Use authResult.token to complete sign-in without logging it.
   } else {
-    console.error('Authentication failed:', authResult.error);
-    // Handle authentication failure
+    // Show a generic failure message.
   }
 }
 ```

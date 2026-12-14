@@ -30,9 +30,6 @@ class AuthPlugin: Plugin, ASWebAuthenticationPresentationContextProviding {
     @objc public func authenticate(_ invoke: Invoke) throws {
         let args = try invoke.parseArgs(AuthenticateArgs.self)
 
-        print("Auth URL: \(args.authUrl)")
-        print("Callback Scheme: \(args.callbackScheme)")
-
         guard let authUrl = URL(string: args.authUrl) else {
             invoke.reject("Invalid authentication URL")
             return
@@ -52,36 +49,28 @@ class AuthPlugin: Plugin, ASWebAuthenticationPresentationContextProviding {
                 if let error = error as? ASWebAuthenticationSessionError {
                     switch error.code {
                     case .canceledLogin:
-                        print("User canceled login")
                         let result = AuthResult(success: false, token: nil, error: "User canceled login")
                         invoke.resolve(result)
                     case .presentationContextNotProvided:
-                        print("Presentation context not provided")
                         let result = AuthResult(success: false, token: nil, error: "Presentation context not provided")
                         invoke.resolve(result)
                     case .presentationContextInvalid:
-                        print("Presentation context invalid")
                         let result = AuthResult(success: false, token: nil, error: "Presentation context invalid")
                         invoke.resolve(result)
                     @unknown default:
-                        print("Unknown error: \(error.localizedDescription)")
                         let result = AuthResult(success: false, token: nil, error: error.localizedDescription)
                         invoke.resolve(result)
                     }
                 } else if let callbackURL = callbackURL {
-                    print("Callback URL received: \(callbackURL)")
                     if let urlComponents = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false),
                        let token = urlComponents.queryItems?.first(where: { $0.name == "token" })?.value {
-                        print("Token extracted: \(token)")
                         let result = AuthResult(success: true, token: token, error: nil)
                         invoke.resolve(result)
                     } else {
-                        print("Failed to extract token from callback URL")
                         let result = AuthResult(success: false, token: nil, error: "Failed to extract token from callback URL")
                         invoke.resolve(result)
                     }
                 } else {
-                    print("Unknown error occurred")
                     let result = AuthResult(success: false, token: nil, error: "Unknown error occurred")
                     invoke.resolve(result)
                 }
@@ -92,7 +81,6 @@ class AuthPlugin: Plugin, ASWebAuthenticationPresentationContextProviding {
             self.activeSession = session
 
             if !session.start() {
-                print("Failed to start ASWebAuthenticationSession")
                 self.activeSession = nil
                 invoke.reject("Failed to start authentication session")
             }

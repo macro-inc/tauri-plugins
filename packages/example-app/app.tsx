@@ -79,7 +79,7 @@ function render() {
       }}>Restore Purchases</button>
       <button onClick={async () => {
         const authenticateResponse = await authenticate({authUrl: 'https://bradleat.inkibra.dev/tonetempo-auth-start', callbackScheme: 'nk-tonetempo'});
-        console.log('authenticateResponse', authenticateResponse);
+        console.log('Authentication succeeded', authenticateResponse.success);
       }}>Authenticate</button>
       <button onClick={async () => {
         const checkNotificationsPermissionsResponse = await checkNotificationsPermissions();
